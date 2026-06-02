@@ -51,7 +51,7 @@ export default function Navbar() {
           className="inline-flex shrink-0 items-center transition-opacity hover:opacity-90"
           onClick={() => setOpen(false)}
         >
-          <NavbarLogo compact={scrolled} />
+          <NavbarLogo />
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex lg:gap-9">

@@ -41,28 +41,15 @@ export default function Logo({
   );
 }
 
-/** Crossfade horizontal ↔ emblem for sticky navbar */
-export function NavbarLogo({ compact, className = "" }) {
+/** Horizontal logo for the navbar — fixed height, contained, no stretch */
+export function NavbarLogo({ className = "" }) {
   return (
-    <span
-      className={`logo-nav-slot relative inline-flex shrink-0 items-center transition-[width] duration-300 ease-out ${
-        compact
-          ? "h-[34px] w-[34px] sm:h-[36px] sm:w-[36px] md:h-[40px] md:w-[40px]"
-          : "h-[34px] w-[128px] sm:h-[38px] sm:w-[140px] md:h-[44px] md:w-[168px] lg:h-[48px] lg:w-[180px] xl:h-[50px] xl:w-[190px]"
-      } ${className}`}
-    >
-      <Logo
-        variant="nav"
-        className={`absolute left-0 top-1/2 max-h-full -translate-y-1/2 transition-opacity duration-300 ${
-          compact ? "pointer-events-none opacity-0" : "opacity-100"
-        }`}
-      />
-      <Logo
-        variant="emblem"
-        className={`absolute left-0 top-1/2 -translate-y-1/2 transition-opacity duration-300 ${
-          compact ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      />
-    </span>
+    <img
+      src={LOGO_NAV}
+      alt="Ourion"
+      decoding="async"
+      className={`block h-[30px] max-h-[30px] w-auto max-w-[120px] select-none object-contain object-left md:h-[36px] md:max-h-[36px] md:max-w-[150px] ${className}`}
+      style={{ objectFit: "contain" }}
+    />
   );
 }

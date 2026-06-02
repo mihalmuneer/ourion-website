@@ -35,7 +35,7 @@ export default function Header() {
           href="#"
           className="inline-flex shrink-0 items-center transition-opacity hover:opacity-90"
         >
-          <NavbarLogo compact={scrolled} />
+          <NavbarLogo />
         </a>
 
         <nav className="hidden items-center gap-8 lg:gap-9 md:flex">
