@@ -10,7 +10,13 @@ const logoSrc = {
   footer: LOGO_FOOTER_TAGLINE,
 };
 
-/** Fixed visual height; width follows aspect ratio via object-contain */
+/** Intrinsic dimensions used for layout stability (display size controlled by CSS) */
+const intrinsic = {
+  nav: { width: 220, height: 50 },
+  emblem: { width: 40, height: 40 },
+  footer: { width: 320, height: 72 },
+};
+
 const sizeClasses = {
   nav: "h-[34px] w-auto max-w-[min(100%,220px)] sm:h-[38px] md:h-[44px] lg:h-[48px] xl:h-[50px]",
   emblem:
@@ -22,6 +28,10 @@ const sizeClasses = {
 const imgBase =
   "block shrink-0 bg-transparent object-contain object-left select-none";
 
+/**
+ * Dark-surface logos only (white/blue wordmark).
+ * A midnight-navy light-surface wordmark is not available in this repository.
+ */
 export default function Logo({
   variant = "nav",
   className = "",
@@ -29,11 +39,14 @@ export default function Logo({
 }) {
   const resolved = size ?? (variant === "footer" ? "footer" : variant);
   const src = logoSrc[variant] ?? logoSrc.nav;
+  const dims = intrinsic[resolved] ?? intrinsic.nav;
 
   return (
     <img
       src={src}
       alt="Ourion"
+      width={dims.width}
+      height={dims.height}
       decoding="async"
       className={`${imgBase} ${sizeClasses[resolved] ?? sizeClasses.nav} ${className}`}
       style={{ objectFit: "contain" }}
@@ -47,6 +60,8 @@ export function NavbarLogo({ className = "" }) {
     <img
       src={LOGO_NAV}
       alt="Ourion"
+      width={150}
+      height={36}
       decoding="async"
       className={`block h-[30px] max-h-[30px] w-auto max-w-[120px] select-none object-contain object-left md:h-[36px] md:max-h-[36px] md:max-w-[150px] ${className}`}
       style={{ objectFit: "contain" }}

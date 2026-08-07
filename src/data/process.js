@@ -3,21 +3,21 @@ export const processSteps = [
     step: "01",
     title: "Review",
     description:
-      "We study your current workflow, identify bottlenecks, and map where software or automation can create the fastest business improvement.",
+      "We study how work moves today, where friction builds up, and which connected systems would create the clearest improvement.",
     icon: "review",
   },
   {
     step: "02",
     title: "Build",
     description:
-      "We design and implement the right system, whether that is CRM, WhatsApp workflow, logistics software, dashboard, internal tool, or a custom platform.",
+      "We design and implement practical systems around your real workflows—operations, customers, reporting, automation or a bespoke platform.",
     icon: "build",
   },
   {
     step: "03",
     title: "Improve",
     description:
-      "We support, refine, and expand the system over time so it keeps matching how your business grows.",
+      "We refine and expand the system as your team adopts it and your operations grow.",
     icon: "improve",
   },
 ];

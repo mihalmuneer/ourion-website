@@ -1,50 +1,114 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2, MessageCircle, Mail } from "lucide-react";
 import Button from "../components/ui/Button";
 import PageHero from "../components/ui/PageHero";
+import SEO from "../components/ui/SEO";
 import {
   CONTACT_EMAIL,
+  PRIMARY_CTA_LABEL,
   WHATSAPP_LINK,
   WHATSAPP_LINK_PROPS,
   WEB3FORMS_ACCESS_KEY,
   WEB3FORMS_SUBMIT_URL,
   WEB3FORMS_SUBJECT,
 } from "../data/content";
+import { pageMeta } from "../data/seo";
 
 const emptyForm = {
   name: "",
   company: "",
-  contact: "",
-  message: "",
+  email: "",
+  phone: "",
+  slowdown: "",
+  improve: "",
+  botcheck: "",
 };
 
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
 export default function ContactPage() {
+  const meta = pageMeta.contact;
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const submittingRef = useRef(false);
 
   const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const validate = () => {
+    const errors = {};
+    if (!form.name.trim()) errors.name = "Please enter your name.";
+    if (!form.email.trim()) {
+      errors.email = "Please enter your work email.";
+    } else if (!isValidEmail(form.email)) {
+      errors.email = "Please enter a valid email address.";
+    }
+    if (!form.slowdown.trim()) {
+      errors.slowdown = "Please describe what is slowing the business down.";
+    }
+    if (!form.improve.trim()) {
+      errors.improve = "Please describe what you would like to improve.";
+    }
+    return errors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || status === "submitting") return;
+
+    const errors = validate();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setStatus("error");
+      setErrorMessage("Please correct the highlighted fields and try again.");
+      return;
+    }
+
+    // Honeypot — bots often fill hidden fields
+    if (form.botcheck) {
+      setStatus("success");
+      setForm(emptyForm);
+      return;
+    }
+
+    submittingRef.current = true;
     setStatus("submitting");
     setErrorMessage("");
 
-    const formData = new FormData(e.currentTarget);
+    const payload = new FormData();
+    payload.append("access_key", WEB3FORMS_ACCESS_KEY);
+    payload.append("subject", WEB3FORMS_SUBJECT);
+    payload.append("from_name", "Ourion Website");
+    payload.append("name", form.name.trim());
+    payload.append("company", form.company.trim());
+    payload.append("email", form.email.trim());
+    payload.append("phone", form.phone.trim());
+    payload.append(
+      "message",
+      [
+        `What is currently slowing the business down?\n${form.slowdown.trim()}`,
+        "",
+        `What would you like to improve?\n${form.improve.trim()}`,
+      ].join("\n")
+    );
+    payload.append("botcheck", form.botcheck);
 
     try {
       const response = await fetch(WEB3FORMS_SUBMIT_URL, {
         method: "POST",
-        body: formData,
+        body: payload,
       });
-
       const data = await response.json();
 
       if (response.ok && data.success) {
         setForm(emptyForm);
-        e.currentTarget.reset();
         setStatus("success");
         return;
       }
@@ -58,22 +122,27 @@ export default function ContactPage() {
       setErrorMessage(
         "Something went wrong. Please email us or use WhatsApp instead."
       );
+    } finally {
+      submittingRef.current = false;
     }
   };
 
   const inputClass =
     "w-full rounded-lg border border-ourion-light-border bg-white px-4 py-3 text-base text-ourion-ink placeholder:text-ourion-ink-soft focus:border-ourion-blue focus:outline-none focus:ring-2 focus:ring-ourion-blue/20 disabled:opacity-60";
+  const errorInputClass = "border-red-400 focus:border-red-500 focus:ring-red-200";
 
   return (
     <>
+      <SEO {...meta} />
       <PageHero
         label="Contact"
-        title="Have a business process that feels messy?"
-        description="Tell us what you currently manage through WhatsApp, Excel, calls, or manual follow-ups. We'll help you turn it into a clear system."
-        primaryCta="Request a Workflow Review"
+        title="Let’s find the friction in your business."
+        description="Tell us what is slowing your team down, which tools you currently use and what you want to improve. We’ll help identify the clearest next step."
+        primaryCta={PRIMARY_CTA_LABEL}
         primaryHref={WHATSAPP_LINK}
-        secondaryCta="WhatsApp Ourion"
-        secondaryHref={WHATSAPP_LINK}
+        secondaryCta="Email Ourion"
+        secondaryHref={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Workflow Review enquiry")}`}
+        align="left"
       />
 
       <section className="border-t border-ourion-border bg-ourion-light py-16 sm:py-20 lg:py-28">
@@ -92,9 +161,9 @@ export default function ContactPage() {
                 <li>
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
-                    className="flex min-h-[44px] items-center gap-3 text-ourion-ink transition-colors hover:text-ourion-blue"
+                    className="flex min-h-[44px] items-center gap-3 text-ourion-ink transition-colors hover:text-ourion-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue"
                   >
-                    <Mail size={20} className="shrink-0 text-ourion-blue" />
+                    <Mail size={20} className="shrink-0 text-ourion-blue" aria-hidden />
                     <span className="text-sm font-medium sm:text-base">
                       {CONTACT_EMAIL}
                     </span>
@@ -103,9 +172,9 @@ export default function ContactPage() {
                 <li>
                   <a
                     {...WHATSAPP_LINK_PROPS}
-                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-lg border border-emerald-600/30 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 sm:w-auto sm:justify-start sm:text-base"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-lg border border-emerald-600/30 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:w-auto sm:justify-start sm:text-base"
                   >
-                    <MessageCircle size={20} />
+                    <MessageCircle size={20} aria-hidden />
                     WhatsApp Ourion
                   </a>
                 </li>
@@ -129,29 +198,21 @@ export default function ContactPage() {
                     type="button"
                     variant="secondary"
                     className="mt-8 w-full sm:w-auto"
-                    onClick={() => setStatus("idle")}
+                    onClick={() => {
+                      setStatus("idle");
+                      setErrorMessage("");
+                      setFieldErrors({});
+                    }}
                   >
                     Send another enquiry
                   </Button>
                 </div>
               ) : (
                 <form
-                  method="POST"
-                  action={WEB3FORMS_SUBMIT_URL}
                   onSubmit={handleSubmit}
-                  className="rounded-2xl border border-ourion-light-border bg-ourion-light-card p-6 shadow-sm sm:p-8"
+                  noValidate
+                  className="relative rounded-2xl border border-ourion-light-border bg-ourion-light-card p-6 shadow-sm sm:p-8"
                 >
-                  <input
-                    type="hidden"
-                    name="access_key"
-                    value={WEB3FORMS_ACCESS_KEY}
-                  />
-                  <input
-                    type="hidden"
-                    name="subject"
-                    value={WEB3FORMS_SUBJECT}
-                  />
-
                   <h2 className="text-lg font-bold text-ourion-ink">
                     Enquiry form
                   </h2>
@@ -164,6 +225,23 @@ export default function ContactPage() {
                       {errorMessage}
                     </p>
                   )}
+
+                  {/* Honeypot */}
+                  <div
+                    className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                    aria-hidden="true"
+                  >
+                    <label htmlFor="botcheck">Leave blank</label>
+                    <input
+                      id="botcheck"
+                      name="botcheck"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.botcheck}
+                      onChange={handleChange}
+                    />
+                  </div>
 
                   <div className="mt-6 space-y-5">
                     <div>
@@ -181,9 +259,16 @@ export default function ContactPage() {
                         disabled={status === "submitting"}
                         value={form.name}
                         onChange={handleChange}
-                        className={inputClass}
+                        className={`${inputClass} ${fieldErrors.name ? errorInputClass : ""}`}
                         autoComplete="name"
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        aria-describedby={fieldErrors.name ? "name-error" : undefined}
                       />
+                      {fieldErrors.name && (
+                        <p id="name-error" className="mt-1.5 text-sm text-red-700">
+                          {fieldErrors.name}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label
@@ -205,40 +290,107 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <label
-                        htmlFor="contact"
+                        htmlFor="email"
                         className="mb-1.5 block text-sm font-semibold text-ourion-ink"
                       >
-                        Email / WhatsApp
+                        Work email
                       </label>
                       <input
-                        id="contact"
-                        name="contact"
-                        type="text"
+                        id="email"
+                        name="email"
+                        type="email"
                         required
                         disabled={status === "submitting"}
-                        value={form.contact}
+                        value={form.email}
+                        onChange={handleChange}
+                        className={`${inputClass} ${fieldErrors.email ? errorInputClass : ""}`}
+                        autoComplete="email"
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                      />
+                      {fieldErrors.email && (
+                        <p id="email-error" className="mt-1.5 text-sm text-red-700">
+                          {fieldErrors.email}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="phone"
+                        className="mb-1.5 block text-sm font-semibold text-ourion-ink"
+                      >
+                        Phone or WhatsApp
+                      </label>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        disabled={status === "submitting"}
+                        value={form.phone}
                         onChange={handleChange}
                         className={inputClass}
-                        autoComplete="email"
+                        autoComplete="tel"
                       />
                     </div>
                     <div>
                       <label
-                        htmlFor="message"
+                        htmlFor="slowdown"
                         className="mb-1.5 block text-sm font-semibold text-ourion-ink"
                       >
-                        What do you want to improve?
+                        What is currently slowing your business down?
                       </label>
                       <textarea
-                        id="message"
-                        name="message"
+                        id="slowdown"
+                        name="slowdown"
                         required
-                        rows={5}
+                        rows={4}
                         disabled={status === "submitting"}
-                        value={form.message}
+                        value={form.slowdown}
                         onChange={handleChange}
-                        className={`${inputClass} min-h-[120px] resize-y`}
+                        className={`${inputClass} min-h-[100px] resize-y ${fieldErrors.slowdown ? errorInputClass : ""}`}
+                        aria-invalid={Boolean(fieldErrors.slowdown)}
+                        aria-describedby={
+                          fieldErrors.slowdown ? "slowdown-error" : undefined
+                        }
                       />
+                      {fieldErrors.slowdown && (
+                        <p
+                          id="slowdown-error"
+                          className="mt-1.5 text-sm text-red-700"
+                        >
+                          {fieldErrors.slowdown}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="improve"
+                        className="mb-1.5 block text-sm font-semibold text-ourion-ink"
+                      >
+                        What would you like to improve?
+                      </label>
+                      <textarea
+                        id="improve"
+                        name="improve"
+                        required
+                        rows={4}
+                        disabled={status === "submitting"}
+                        value={form.improve}
+                        onChange={handleChange}
+                        className={`${inputClass} min-h-[100px] resize-y ${fieldErrors.improve ? errorInputClass : ""}`}
+                        aria-invalid={Boolean(fieldErrors.improve)}
+                        aria-describedby={
+                          fieldErrors.improve ? "improve-error" : undefined
+                        }
+                      />
+                      {fieldErrors.improve && (
+                        <p
+                          id="improve-error"
+                          className="mt-1.5 text-sm text-red-700"
+                        >
+                          {fieldErrors.improve}
+                        </p>
+                      )}
                     </div>
                   </div>
 

@@ -57,17 +57,17 @@ export default function CTASection({
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:justify-center">
             <Button
               href={primaryHref}
-              to={primaryTo}
+              to={primaryHref ? undefined : primaryTo}
               size="lg"
               className="w-full sm:w-auto"
             >
               {primaryCta}
-              <ArrowRight size={18} />
+              <ArrowRight size={18} aria-hidden />
             </Button>
             {secondaryCta && (secondaryHref || secondaryTo) && (
               <Button
                 href={secondaryHref}
-                to={secondaryTo}
+                to={secondaryHref ? undefined : secondaryTo}
                 variant="secondary"
                 size="lg"
                 className="w-full sm:w-auto"

@@ -70,18 +70,18 @@ export default function PageHero({
               {primaryCta && (primaryHref || primaryTo) && (
                 <Button
                   href={primaryHref}
-                  to={primaryTo}
+                  to={primaryHref ? undefined : primaryTo}
                   size="lg"
                   className="w-full sm:w-auto"
                 >
                   {primaryCta}
-                  <ArrowRight size={17} />
+                  <ArrowRight size={17} aria-hidden />
                 </Button>
               )}
               {secondaryCta && (secondaryHref || secondaryTo) && (
                 <Button
                   href={secondaryHref}
-                  to={secondaryTo}
+                  to={secondaryHref ? undefined : secondaryTo}
                   variant="secondary"
                   size="lg"
                   className="w-full sm:w-auto"

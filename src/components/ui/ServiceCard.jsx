@@ -4,20 +4,24 @@ import {
   LayoutDashboard,
   MessageSquare,
   Settings2,
-  Truck,
   Users,
 } from "lucide-react";
 
 const iconMap = {
   operations: LayoutDashboard,
-  logistics: Truck,
+  logistics: LayoutDashboard,
   crm: Users,
   whatsapp: MessageSquare,
   dashboard: BarChart3,
   custom: Settings2,
 };
 
-export default function ServiceCard({ service, index = 0, theme = "dark" }) {
+export default function ServiceCard({
+  service,
+  index = 0,
+  theme = "dark",
+  detailed = false,
+}) {
   const Icon = iconMap[service.icon] ?? LayoutDashboard;
   const isLight = theme === "light";
 
@@ -39,6 +43,7 @@ export default function ServiceCard({ service, index = 0, theme = "dark" }) {
             ? "border-ourion-blue/20 bg-ourion-blue/10 text-ourion-blue"
             : "border-ourion-blue/25 bg-ourion-blue/10 text-ourion-blue-bright"
         }`}
+        aria-hidden="true"
       >
         <Icon size={24} strokeWidth={1.75} />
       </div>
@@ -49,13 +54,67 @@ export default function ServiceCard({ service, index = 0, theme = "dark" }) {
       >
         {service.title}
       </h3>
-      <p
-        className={`mt-3 text-sm leading-relaxed sm:text-base ${
-          isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
-        }`}
-      >
-        {service.description}
-      </p>
+
+      {detailed && service.problem ? (
+        <dl className="mt-5 space-y-4">
+          <div>
+            <dt
+              className={`text-xs font-bold uppercase tracking-wide ${
+                isLight ? "text-ourion-ink-soft" : "text-ourion-silver-dim"
+              }`}
+            >
+              Common problem
+            </dt>
+            <dd
+              className={`mt-1.5 text-sm leading-relaxed sm:text-base ${
+                isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
+              }`}
+            >
+              {service.problem}
+            </dd>
+          </div>
+          <div>
+            <dt
+              className={`text-xs font-bold uppercase tracking-wide ${
+                isLight ? "text-ourion-ink-soft" : "text-ourion-silver-dim"
+              }`}
+            >
+              What Ourion connects
+            </dt>
+            <dd
+              className={`mt-1.5 text-sm leading-relaxed sm:text-base ${
+                isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
+              }`}
+            >
+              {service.connects}
+            </dd>
+          </div>
+          <div>
+            <dt
+              className={`text-xs font-bold uppercase tracking-wide ${
+                isLight ? "text-ourion-ink-soft" : "text-ourion-silver-dim"
+              }`}
+            >
+              Business outcome
+            </dt>
+            <dd
+              className={`mt-1.5 text-sm leading-relaxed sm:text-base ${
+                isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
+              }`}
+            >
+              {service.outcome}
+            </dd>
+          </div>
+        </dl>
+      ) : (
+        <p
+          className={`mt-3 text-sm leading-relaxed sm:text-base ${
+            isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
+          }`}
+        >
+          {service.description}
+        </p>
+      )}
     </motion.article>
   );
 }

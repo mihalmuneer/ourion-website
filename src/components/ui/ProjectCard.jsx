@@ -1,7 +1,19 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
-export default function ProjectCard({ project, index = 0, theme = "light" }) {
+const statusStyles = {
+  Concept: "bg-violet-100 text-violet-800",
+  "In development": "bg-amber-100 text-amber-800",
+};
+
+export default function ProjectCard({
+  project,
+  index = 0,
+  theme = "light",
+  detailed = false,
+}) {
   const isLight = theme === "light";
+  const status = project.status || "In development";
 
   return (
     <motion.article
@@ -25,8 +37,12 @@ export default function ProjectCard({ project, index = 0, theme = "light" }) {
         >
           {project.region}
         </span>
-        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800">
-          In progress
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+            statusStyles[status] || statusStyles["In development"]
+          }`}
+        >
+          {status}
         </span>
       </div>
       <h3
@@ -43,13 +59,87 @@ export default function ProjectCard({ project, index = 0, theme = "light" }) {
       >
         {project.label}
       </p>
-      <p
-        className={`mt-4 flex-1 text-sm leading-relaxed ${
-          isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
-        }`}
-      >
-        {project.description}
-      </p>
+
+      {detailed && project.challenge ? (
+        <dl className="mt-5 flex-1 space-y-4">
+          <div>
+            <dt
+              className={`text-xs font-bold uppercase tracking-wide ${
+                isLight ? "text-ourion-ink-soft" : "text-ourion-silver-dim"
+              }`}
+            >
+              Business challenge
+            </dt>
+            <dd
+              className={`mt-1.5 text-sm leading-relaxed ${
+                isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
+              }`}
+            >
+              {project.challenge}
+            </dd>
+          </div>
+          <div>
+            <dt
+              className={`text-xs font-bold uppercase tracking-wide ${
+                isLight ? "text-ourion-ink-soft" : "text-ourion-silver-dim"
+              }`}
+            >
+              Ourion solution
+            </dt>
+            <dd
+              className={`mt-1.5 text-sm leading-relaxed ${
+                isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
+              }`}
+            >
+              {project.solution}
+            </dd>
+          </div>
+          {project.areas?.length > 0 && (
+            <div>
+              <dt
+                className={`text-xs font-bold uppercase tracking-wide ${
+                  isLight ? "text-ourion-ink-soft" : "text-ourion-silver-dim"
+                }`}
+              >
+                Areas connected
+              </dt>
+              <dd className="mt-2 flex flex-wrap gap-2">
+                {project.areas.map((area) => (
+                  <span
+                    key={area}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                      isLight
+                        ? "bg-ourion-light-muted text-ourion-ink"
+                        : "bg-ourion-elevated text-ourion-silver"
+                    }`}
+                  >
+                    {area}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+      ) : (
+        <p
+          className={`mt-4 flex-1 text-sm leading-relaxed ${
+            isLight ? "text-ourion-ink-muted" : "text-ourion-silver"
+          }`}
+        >
+          {project.description}
+        </p>
+      )}
+
+      {detailed && (
+        <Link
+          to="/contact"
+          className={`mt-6 inline-flex min-h-[44px] items-center text-sm font-semibold underline-offset-2 hover:underline ${
+            isLight ? "text-ourion-blue" : "text-ourion-blue-bright"
+          }`}
+        >
+          Discuss a similar problem
+        </Link>
+      )}
     </motion.article>
   );
 }

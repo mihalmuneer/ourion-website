@@ -24,7 +24,7 @@ export default function Button({
   type = "button",
   ...props
 }) {
-  const classes = `inline-flex items-center justify-center gap-2 rounded-md transition-all duration-200 whitespace-nowrap ${variants[variant]} ${sizes[size]} ${className}`;
+  const classes = `inline-flex items-center justify-center gap-2 rounded-md transition-all duration-200 whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${sizes[size]} ${className}`;
 
   if (to) {
     return (

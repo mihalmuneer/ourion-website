@@ -7,11 +7,12 @@ export const WEB3FORMS_SUBJECT = "New Ourion Website Enquiry";
 /** WhatsApp business number (country code, no + or spaces) */
 export const WHATSAPP_PHONE = "447770767380";
 
-export const WHATSAPP_MESSAGE = "Hi Ourion, I'd like to discuss a project.";
+export const WHATSAPP_MESSAGE =
+  "Hi Ourion, I'd like to request a Workflow Review.";
 
 /** Canonical WhatsApp URL — use for every WhatsApp CTA */
 export const WHATSAPP_LINK =
-  "https://wa.me/447770767380?text=Hi%20Ourion%2C%20I%27d%20like%20to%20discuss%20a%20project.";
+  "https://wa.me/447770767380?text=Hi%20Ourion%2C%20I%27d%20like%20to%20request%20a%20Workflow%20Review.";
 
 /** Open WhatsApp links in a new tab (for raw <a> elements) */
 export const WHATSAPP_LINK_PROPS = {
@@ -29,7 +30,10 @@ export const NAV_LINKS = [
 
 export const WORKFLOW_REVIEW_MAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Workflow Review enquiry")}`;
 
-export const FREIGHTOS_WORKFLOW = [
+export const PRIMARY_CTA_LABEL = "Request a Workflow Review";
+export const SECONDARY_CTA_LABEL = "Explore Our Solutions";
+
+export const LOGISTICS_WORKFLOW = [
   "Booking",
   "AWB",
   "Pickup",
@@ -40,7 +44,7 @@ export const FREIGHTOS_WORKFLOW = [
   "Report",
 ];
 
-export const FREIGHTOS_FEATURES = [
+export const LOGISTICS_FEATURES = [
   {
     title: "Shipment Management",
     description:
@@ -78,3 +82,8 @@ export const FREIGHTOS_FEATURES = [
     icon: "chart",
   },
 ];
+
+/** @deprecated Use LOGISTICS_WORKFLOW */
+export const FREIGHTOS_WORKFLOW = LOGISTICS_WORKFLOW;
+/** @deprecated Use LOGISTICS_FEATURES */
+export const FREIGHTOS_FEATURES = LOGISTICS_FEATURES;

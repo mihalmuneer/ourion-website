@@ -1,15 +1,19 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Link, NavLink } from "react-router-dom";
 import Button from "../ui/Button";
 import { NavbarLogo } from "../ui/Logo";
-import { NAV_LINKS, WHATSAPP_LINK } from "../../data/content";
+import {
+  NAV_LINKS,
+  PRIMARY_CTA_LABEL,
+  WHATSAPP_LINK,
+} from "../../data/content";
 
 const SCROLL_THRESHOLD = 32;
 
 const navClass = ({ isActive }) =>
-  `block rounded-md px-3 py-3 text-xs font-semibold uppercase tracking-wider transition-colors min-h-[44px] flex items-center md:inline-flex md:min-h-0 md:px-0 md:py-0 ${
+  `block rounded-md px-3 py-3 text-xs font-semibold uppercase tracking-wider transition-colors min-h-[44px] flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue md:inline-flex md:min-h-0 md:px-0 md:py-0 ${
     isActive
       ? "text-ourion-white md:text-ourion-blue-bright"
       : "text-ourion-silver hover:text-ourion-white"
@@ -18,6 +22,10 @@ const navClass = ({ isActive }) =>
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const menuId = useId();
+  const menuButtonRef = useRef(null);
+  const firstLinkRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -33,6 +41,19 @@ export default function Navbar() {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    firstLinkRef.current?.focus();
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-[background-color,box-shadow] duration-300 ${
@@ -43,20 +64,29 @@ export default function Navbar() {
     >
       <div
         className={`mx-auto flex max-w-[88rem] items-center justify-between gap-3 px-4 transition-[height] duration-300 sm:gap-4 sm:px-6 lg:px-12 xl:px-16 ${
-          scrolled ? "h-[60px] sm:h-[64px]" : "h-[72px] sm:h-[76px] lg:h-[80px]"
+          scrolled
+            ? "h-[60px] sm:h-[64px]"
+            : "h-[72px] sm:h-[76px] lg:h-[80px]"
         }`}
       >
         <Link
           to="/"
-          className="inline-flex shrink-0 items-center transition-opacity hover:opacity-90"
+          className="inline-flex shrink-0 items-center transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue"
           onClick={() => setOpen(false)}
+          aria-label="Ourion home"
         >
           <NavbarLogo />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex lg:gap-9">
+        <nav className="hidden items-center gap-7 md:flex lg:gap-9" aria-label="Primary">
           {NAV_LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} className={navClass}>
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === "/"}
+              className={navClass}
+              aria-current={undefined}
+            >
               {link.label}
             </NavLink>
           ))}
@@ -64,36 +94,45 @@ export default function Navbar() {
 
         <div className="hidden shrink-0 md:block">
           <Button href={WHATSAPP_LINK} size="sm">
-            Workflow Review
+            {PRIMARY_CTA_LABEL}
           </Button>
         </div>
 
         <button
           type="button"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ourion-silver md:hidden"
+          ref={menuButtonRef}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ourion-silver focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue md:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls={menuId}
         >
-          {open ? <X size={22} /> : <Menu size={22} />}
+          {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
         </button>
       </div>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
+            id={menuId}
+            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, height: 0 }}
             className="border-t border-ourion-border bg-ourion-surface md:hidden"
           >
-            <nav className="flex flex-col gap-1 px-4 py-4">
-              {NAV_LINKS.map((link) => (
+            <nav className="flex flex-col gap-1 px-4 py-4" aria-label="Mobile">
+              {NAV_LINKS.map((link, i) => (
                 <NavLink
                   key={link.to}
                   to={link.to}
+                  end={link.to === "/"}
                   className={navClass}
                   onClick={() => setOpen(false)}
+                  {...(i === 0
+                    ? {
+                        ref: firstLinkRef,
+                      }
+                    : {})}
                 >
                   {link.label}
                 </NavLink>
@@ -103,7 +142,7 @@ export default function Navbar() {
                 size="md"
                 className="mt-3 w-full"
               >
-                Workflow Review
+                {PRIMARY_CTA_LABEL}
               </Button>
             </nav>
           </motion.div>

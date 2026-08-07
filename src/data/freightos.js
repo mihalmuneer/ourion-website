@@ -1,6 +1,10 @@
-export const FREIGHTOS_BUILD = {
-  name: "FreightOS",
-  label: "Logistics operations product in development",
+export const LOGISTICS_BUILD = {
+  name: "Logistics Operations Platform",
+  label: "Concept — logistics operating system",
+  status: "Concept",
   description:
-    "FreightOS is Ourion's logistics operating system concept for cargo and freight teams, designed to manage shipments, AWB, QR tracking, customer updates, warehouse workflows, delivery status, and reports from one clear system.",
+    "A logistics operating system concept for cargo and freight teams, designed to manage shipments, AWB, QR tracking, customer updates, warehouse workflows, delivery status and reports from one clear system.",
 };
+
+/** @deprecated Use LOGISTICS_BUILD — former public name risked trademark confusion */
+export const FREIGHTOS_BUILD = LOGISTICS_BUILD;
