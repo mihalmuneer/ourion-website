@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/((?!solutions/?$|projects/?$|contact/?$|privacy/?$).+)",
-      "destination": "/spa-fallback.html"
+      "destination": "/spa-fallback"
     }
   ]
 }
