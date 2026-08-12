@@ -1,10 +1,27 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
+import { PRERENDER_ROUTES } from "./data/prerenderRoutes.js";
 
-createRoot(document.getElementById('root')).render(
+const rootEl = document.getElementById("root");
+const app = (
   <StrictMode>
     <App />
-  </StrictMode>,
-)
+  </StrictMode>
+);
+
+function normalizePathname(pathname) {
+  if (!pathname || pathname === "/") return "/";
+  return pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+}
+
+const path = normalizePathname(window.location.pathname);
+const canHydrate =
+  rootEl.hasChildNodes() && PRERENDER_ROUTES.includes(path);
+
+if (canHydrate) {
+  hydrateRoot(rootEl, app);
+} else {
+  createRoot(rootEl).render(app);
+}
