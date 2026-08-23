@@ -1,6 +1,18 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "statusCode": 308
+    },
+    {
+      "source": "/services",
+      "destination": "/solutions",
+      "statusCode": 308
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!solutions/?$|projects/?$|contact/?$|privacy/?$).+)",
