@@ -38,8 +38,8 @@ export const pageMeta = {
   ),
   company: page(
     "/company",
-    "Company | Ourion",
-    "Meet Ourion Ltd, a UK technology company building industry software and developing AI for physical operations.",
+    "About Ourion | Enterprise technology for a world in motion",
+    "Ourion is a UK enterprise technology company building industry operating systems and developing AI. Explore our mission, machine vision plans and partnerships.",
   ),
   contact: page(
     "/contact",

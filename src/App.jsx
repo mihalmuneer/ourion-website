@@ -4,12 +4,12 @@ import HomePage from "./pages/HomePage";
 import SolutionsPage from "./pages/SolutionsPage";
 import ContactPage from "./pages/ContactPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import CompanyPage from "./pages/CompanyPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import {
   ProductsPage,
   TechnologyPage,
   IndustriesPage,
-  CompanyPage,
   DetailPage,
 } from "./pages/Portfolio";
 import { portfolio } from "./data/portfolio";

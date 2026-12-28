@@ -645,17 +645,6 @@ header {
 .service-row h2 {
   font-size: clamp(34px, 3.2vw, 52px);
 }
-.company {
-  background:
-    linear-gradient(90deg, #020a21 20%, #020a21aa 56%, #020a2111),
-    url(/art/city-1672.webp) center/cover;
-}
-.company .introduction {
-  padding-block: var(--pad);
-}
-.company p {
-  max-width: 42ch;
-}
 .contact {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -1037,12 +1026,6 @@ footer a:hover {
   .story h1 {
     font-size: 44px;
   }
-  .company {
-    background-position: 30%;
-  }
-  .company p {
-    max-width: 52%;
-  }
 }
 @media (max-width: 760px) {
   :root {
@@ -1253,14 +1236,6 @@ footer a:hover {
 
   .contact form > .space-y-5 {
     grid-template-columns: 1fr;
-  }
-  .company p {
-    max-width: none;
-  }
-  .company {
-    background:
-      linear-gradient(#020a21ed, #020a21ad),
-      url(/art/waterfront-540.webp) center/cover;
   }
   .footgrid {
     padding-block: 52px;

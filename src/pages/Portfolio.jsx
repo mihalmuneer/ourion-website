@@ -17,7 +17,6 @@ import {
 import LogisticsDashboard from "../components/ui/LogisticsDashboard";
 import DeliveryStudy from "../components/DeliveryStudy";
 import VisionDemo from "../components/VisionDemo";
-import { MARKETS_SERVED } from "../data/brand";
 
 function ProductStrip({ items, current }) {
   return (
@@ -190,75 +189,6 @@ export function IndustriesPage() {
         </div>
       </div>
       <Invitation />
-    </>
-  );
-}
-export function CompanyPage() {
-  return (
-    <>
-      <div className="company night">
-        <Intro
-          label="Ourion Ltd · United Kingdom"
-          title="Software for the physical economy."
-        >
-          Ourion is a UK technology company. We build industry software and
-          develop AI for the people who handle shipments, manage stock and
-          welcome guests.
-        </Intro>
-      </div>
-      <section className="wrap blockpad">
-        <div className="service-row">
-          <h2>What we’ve built</h2>
-          <div>
-            <p>
-              ProduceOS is ready for deployment. It tracks batches, stock levels
-              and shelf life. Our CargoOS build covers freight bookings through
-              to customer statements.
-            </p>
-            <Action variant="textlink" to="/products">
-              Explore the products
-            </Action>
-          </div>
-        </div>
-        <div className="service-row">
-          <h2>Our direction</h2>
-          <div>
-            <p>
-              A short delivery affects the warehouse, the customer and the
-              accounts team. Our ambition is to help them work from the same
-              evidence. Ourion Vision would compare physical goods with business
-              records. AI Business OS would help managers trace the financial
-              impact.
-            </p>
-            <Action variant="textlink" to="/technology">
-              Follow a sample delivery
-            </Action>
-          </div>
-        </div>
-        <div className="service-row">
-          <h2>Working with Ourion</h2>
-          <div>
-            <p>
-              Our services team helps businesses define responsibilities,
-              introduce automation and build software around real processes.
-              Those conversations also inform our product direction.
-            </p>
-            <Action variant="textlink" to="/solutions#engineering">
-              Explore enterprise software engineering
-            </Action>
-          </div>
-        </div>
-        <div className="service-row">
-          <h2>Markets supported</h2>
-          <div>
-            <p>{MARKETS_SERVED.join(" · ")}</p>
-            <Link className="inline-link" to="/industries">
-              Explore industries →
-            </Link>
-          </div>
-        </div>
-      </section>
-      <Invitation item={byId.company} heading="Have a partnership in mind?" />
     </>
   );
 }
