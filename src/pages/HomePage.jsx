@@ -1,249 +1,254 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronRight } from "lucide-react";
-import Button from "../components/ui/Button";
-import CardGrid from "../components/ui/CardGrid";
-import CTASection from "../components/ui/CTASection";
-import ProcessCard from "../components/ui/ProcessCard";
-import ProjectCard from "../components/ui/ProjectCard";
-import ServiceCard from "../components/ui/ServiceCard";
-import DashboardMock from "../components/ui/DashboardMock";
-import SEO from "../components/ui/SEO";
 import {
-  BRAND_POSITIONING,
-  COMPANY_LEGAL_NAME,
-  COMPANY_LOCATION,
-  PROCESS_LINE,
-  PROCESS_TAGLINE,
-} from "../data/brand";
-import {
-  PRIMARY_CTA_LABEL,
-  SECONDARY_CTA_LABEL,
-  WHATSAPP_LINK,
-} from "../data/content";
-import { LOGISTICS_BUILD } from "../data/freightos";
-import { processSteps } from "../data/process";
-import { projects } from "../data/projects";
-import { services } from "../data/services";
-import { pageMeta } from "../data/seo";
+  ArrowUpRight,
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { products, byId } from "../data/portfolio";
+import { Action, Invitation } from "../components/ui/Editorial";
+import { FieldPhoto, MarginStory } from "../components/OperationStory";
+import VisionDemo from "../components/VisionDemo";
+import { ServiceOverview } from "./SolutionsPage";
+
+function City() {
+  return (
+    <section id="home" className="hero">
+      <div className="wrap herocopy">
+        <h1>
+          Intelligence for
+          <br /> the <span>physical world.</span>
+        </h1>
+        <p>
+          Ourion builds software and develops AI for teams moving freight,
+          managing fresh stock and welcoming guests.
+        </p>
+        <div className="actions">
+          <Link className="action" to="#products">
+            Explore our products <ArrowDown size={18} />
+          </Link>
+          <Action to="/contact" variant="outline">
+            Talk to Ourion
+          </Action>
+        </div>
+      </div>
+      <div className="scene">
+        <picture>
+          <source
+            media="(max-width:760px)"
+            type="image/webp"
+            srcSet="/art/waterfront-540.webp 540w, /art/waterfront-990.webp 990w"
+            sizes="100vw"
+          />
+          <source media="(max-width:760px)" srcSet="/art/waterfront.jpg" />
+          <source
+            type="image/webp"
+            srcSet="/art/city-1100.webp 1100w, /art/city-1672.webp 1672w"
+            sizes="100vw"
+          />
+          <img
+            width="1672"
+            height="941"
+            src="/art/city.jpg"
+            alt="A waterfront hotel, greenhouse, cargo warehouse and ship at dusk"
+            fetchPriority="high"
+          />
+        </picture>
+        <svg
+          className="city-routes"
+          aria-hidden="true"
+          viewBox="0 0 1000 600"
+          preserveAspectRatio="none"
+        >
+          <path
+            className="desktop-map"
+            pathLength="1"
+            d="M560 426Q650 324 890 450 Q770 386 860 288 Q796 187 610 174 Q655 285 560 426"
+          />
+          <path
+            className="tablet-map"
+            pathLength="1"
+            d="M590 426Q650 324 890 450 Q770 386 860 288 Q796 187 610 174 Q655 285 590 426"
+          />
+          <path
+            className="phone-map"
+            pathLength="1"
+            d="M350 432Q460 332 790 462 Q663 362 750 282 Q580 182 330 180 Q427 276 350 432"
+          />
+        </svg>
+        {products.map((item) => (
+          <Link
+            key={item.id}
+            className={"pin " + item.id}
+            to={item.path}
+            aria-label={"Explore Ourion " + item.name}
+          >
+            <span>
+              {item.name} <ArrowUpRight size={13} />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Explorer() {
+  const [selected, setSelected] = useState(byId.produceos);
+  const reduced = useReducedMotion();
+  function switchProduct(direction) {
+    const index = products.indexOf(selected);
+    setSelected(
+      products[(index + direction + products.length) % products.length],
+    );
+  }
+  return (
+    <section className="canvas blockpad" id="products">
+      <div className="wrap">
+        <div className="sectionline">
+          <h2>Operating systems for real industries.</h2>
+          <Link className="inline-link" to="/products">
+            All products <ArrowUpRight size={17} />
+          </Link>
+        </div>
+        <div className="explore-controls">
+          <div className="selector" role="group" aria-label="Explore a product">
+            {products.map((item) => (
+              <button
+                key={item.id}
+                aria-pressed={selected === item}
+                onKeyDown={(event) => {
+                  if (!["ArrowRight", "ArrowLeft"].includes(event.key)) return;
+                  const next =
+                    products.indexOf(item) +
+                    (event.key === "ArrowRight" ? 1 : -1);
+                  const button =
+                    event.currentTarget.parentElement.children[
+                      (next + products.length) % products.length
+                    ];
+                  button.focus();
+                  button.click();
+                }}
+                onClick={() => setSelected(item)}
+              >
+                {selected === item && (
+                  <motion.span
+                    aria-hidden="true"
+                    layoutId="current-product"
+                    transition={{
+                      duration: reduced ? 0 : 0.37,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  />
+                )}
+                {item.name}
+              </button>
+            ))}
+          </div>
+          <div className="paging">
+            <button
+              aria-label="Previous product"
+              onClick={() => switchProduct(-1)}
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button aria-label="Next product" onClick={() => switchProduct(1)}>
+              <ChevronRight size={20} />
+            </button>
+          </div>
+        </div>
+        <motion.div
+          className="spread exhibit"
+          onPanEnd={(_, info) => {
+            const { x, y } = info.offset;
+            if (Math.abs(x) > 55 && Math.abs(x) > 1.5 * Math.abs(y))
+              switchProduct(x < 0 ? 1 : -1);
+          }}
+        >
+          <div aria-live="polite" aria-atomic="true">
+            <div key={selected.id} className="selection-copy">
+              <p className="status">
+                {selected.industry} · {selected.maturity}
+              </p>
+              <h3>{selected.headline}</h3>
+              <p className="lead">{selected.description}</p>
+              <Action to={selected.path}>Explore {selected.name}</Action>
+            </div>
+          </div>
+          <motion.div
+            key={selected.id}
+            className="product-window"
+            initial={reduced ? false : { scale: 0.96, x: 22, opacity: 0.8 }}
+            animate={{ scale: 1, x: 0, opacity: 1 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <FieldPhoto item={selected} />
+            <span aria-hidden="true" className="window-index">
+              0{products.indexOf(selected) + 1} / 04
+            </span>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
 
 export default function HomePage() {
-  const meta = pageMeta.home;
-  const reduceMotion = useReducedMotion();
-  const previewServices = services.slice(0, 4);
-  const previewProjects = projects.slice(0, 2);
-  const fade = (delay = 0) =>
-    reduceMotion
-      ? { initial: false, animate: { opacity: 1 } }
-      : {
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.5, delay },
-        };
-
   return (
     <>
-      <SEO {...meta} />
-      <section className="hero-grid relative overflow-hidden pt-[5.5rem] pb-16 sm:pt-28 sm:pb-20 lg:pb-24">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className="absolute -top-24 left-1/2 h-[500px] w-full max-w-[1100px] -translate-x-1/2 rounded-full bg-ourion-blue/10 blur-[120px]" />
-        </div>
-
-        <div className="relative mx-auto w-full max-w-7xl px-5 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <motion.div {...fade(0)}>
-              <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-ourion-blue-bright">
-                {PROCESS_LINE}
-              </p>
-              <h1 className="text-[1.85rem] font-bold leading-[1.08] tracking-tight text-ourion-white sm:text-4xl lg:text-5xl xl:text-[3.25rem]">
-                From chaos to clarity.
-              </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-ourion-silver sm:text-lg">
-                {BRAND_POSITIONING}
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Button href={WHATSAPP_LINK} size="lg" className="w-full sm:w-auto">
-                  {PRIMARY_CTA_LABEL}
-                  <ArrowRight size={18} aria-hidden />
-                </Button>
-                <Button
-                  to="/solutions"
-                  variant="secondary"
-                  size="lg"
-                  className="w-full sm:w-auto"
-                >
-                  {SECONDARY_CTA_LABEL}
-                </Button>
-              </div>
-            </motion.div>
-
-            <motion.div {...fade(0.08)} className="min-w-0">
-              <DashboardMock variant="light" size="hero" />
-            </motion.div>
-          </div>
-
-          <motion.div
-            {...fade(0.15)}
-            className="mt-12 rounded-2xl border border-ourion-border-bright/50 bg-gradient-to-b from-ourion-surface/80 to-ourion-black/40 px-5 py-5 backdrop-blur-md sm:px-8 sm:py-6"
-          >
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                {PROCESS_LINE.split("→").map((part, i, arr) => (
-                  <span key={part} className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wide text-ourion-white sm:text-sm">
-                      {part.trim()}
-                    </span>
-                    {i < arr.length - 1 && (
-                      <ChevronRight
-                        size={14}
-                        className="text-ourion-blue-bright"
-                        aria-hidden
-                      />
-                    )}
-                  </span>
-                ))}
-              </div>
-              <p className="text-center text-sm text-ourion-silver sm:text-right">
-                {PROCESS_TAGLINE}
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="border-t border-ourion-border bg-ourion-light py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-ourion-blue">
-                How we work
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-ourion-ink sm:text-3xl">
-                Review → Build → Improve
-              </h2>
-            </div>
-            <Button
-              to="/solutions#process"
-              variant="secondary"
-              size="sm"
-              className="w-full sm:w-auto"
-            >
-              See full process
-            </Button>
-          </div>
-          <CardGrid columns={3} className="mt-10">
-            {processSteps.map((step, i) => (
-              <ProcessCard key={step.title} {...step} index={i} theme="light" />
-            ))}
-          </CardGrid>
-        </div>
-      </section>
-
-      <section className="py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-ourion-blue-bright">
-                Solutions
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-ourion-white sm:text-3xl">
-                Systems for real operations
-              </h2>
-            </div>
-            <Button
-              to="/solutions"
-              variant="secondary"
-              size="sm"
-              className="w-full sm:w-auto"
-            >
-              {SECONDARY_CTA_LABEL}
-            </Button>
-          </div>
-          <CardGrid columns={2} className="mt-10">
-            {previewServices.map((service, i) => (
-              <ServiceCard key={service.title} service={service} index={i} />
-            ))}
-          </CardGrid>
-        </div>
-      </section>
-
-      <section className="border-t border-ourion-border bg-ourion-light py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-ourion-blue">
-                Selected work
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-ourion-ink sm:text-3xl">
-                Work in progress, shown honestly
-              </h2>
-            </div>
-            <Button
-              to="/projects"
-              variant="secondary"
-              size="sm"
-              className="w-full sm:w-auto"
-            >
-              View selected work
-            </Button>
-          </div>
-
-          <article className="mt-10 rounded-xl border border-ourion-blue/25 bg-white p-6 shadow-sm sm:p-8">
-            <span className="rounded-full bg-ourion-blue/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ourion-blue">
-              {LOGISTICS_BUILD.status}
-            </span>
-            <h3 className="mt-4 text-2xl font-bold text-ourion-ink">
-              {LOGISTICS_BUILD.name}
-            </h3>
-            <p className="mt-1 text-sm font-medium text-ourion-blue">
-              {LOGISTICS_BUILD.label}
+      <City />
+      <nav
+        className="wrap chapter-nav"
+        aria-label="Explore the Ourion ecosystem"
+      >
+        <Link to="#products">
+          <b>Industry software</b>
+          <span>Explore four operating systems</span>
+          <ArrowDown size={18} />
+        </Link>
+        <Link to="#reconciliation">
+          <b>Ourion Vision</b>
+          <span>Try a simulated delivery check</span>
+          <ArrowDown size={18} />
+        </Link>
+        <Link to="#margin">
+          <b>AI Business OS</b>
+          <span>Trace a change in margin</span>
+          <ArrowDown size={18} />
+        </Link>
+      </nav>
+      <Explorer />
+      <VisionDemo />
+      <MarginStory />
+      <div className="wrap crosslinks">
+        <Link to="/industries">
+          <FieldPhoto item={byId.maritime} />
+          Explore industries <ArrowUpRight />
+        </Link>
+        <Link to="/technology">
+          <FieldPhoto item={byId.cargoos} />
+          Explore technology <ArrowUpRight />
+        </Link>
+      </div>
+      <ServiceOverview />
+      <section className="company-intro night" id="company">
+        <div className="wrap">
+          <h2>Ourion.</h2>
+          <div>
+            <p>
+              A UK technology company building industry software and developing
+              AI for the physical economy. Our work starts where goods change
+              hands, stock moves and guests arrive.
             </p>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ourion-ink-muted sm:text-base">
-              {LOGISTICS_BUILD.description}
-            </p>
-            <Button to="/projects" className="mt-6" size="sm">
-              View this concept
-            </Button>
-          </article>
-
-          <CardGrid columns={2} className="mt-6">
-            {previewProjects.map((project, i) => (
-              <ProjectCard
-                key={project.name}
-                project={project}
-                index={i}
-                theme="light"
-              />
-            ))}
-          </CardGrid>
+            <Action variant="textlink" to="/company">
+              About Ourion
+            </Action>
+          </div>
         </div>
       </section>
-
-      <section className="border-t border-ourion-border py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ourion-blue-bright">
-            About Ourion
-          </p>
-          <h2 className="mt-3 max-w-3xl text-2xl font-bold text-ourion-white sm:text-3xl">
-            A UK-based business-solutions partner focused on real operational
-            workflows.
-          </h2>
-          <p className="mt-5 max-w-3xl text-base leading-relaxed text-ourion-silver sm:text-lg">
-            {COMPANY_LEGAL_NAME} helps growing businesses operate more smoothly
-            by connecting the systems and processes that keep work moving.
-            Technology, automation and AI support that story—they do not replace
-            clear operational design. Based in the {COMPANY_LOCATION}, we work
-            with teams that need practical software solutions, not generic
-            consultancy decks.
-          </p>
-        </div>
-      </section>
-
-      <CTASection
-        primaryCta={PRIMARY_CTA_LABEL}
-        primaryHref={WHATSAPP_LINK}
-        secondaryCta="Contact Ourion"
-        secondaryTo="/contact"
-      />
+      <Invitation />
     </>
   );
 }

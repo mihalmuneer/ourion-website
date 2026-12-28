@@ -1,23 +1,17 @@
 export const processSteps = [
   {
-    step: "01",
     title: "Review",
     description:
-      "We study how work moves today, where friction builds up, and which connected systems would create the clearest improvement.",
-    icon: "review",
+      "Follow a real order with the people who handle it. Identify the delay, the decision and the records they need.",
   },
   {
-    step: "02",
     title: "Build",
     description:
-      "We design and implement practical systems around your real workflows—operations, customers, reporting, automation or a bespoke platform.",
-    icon: "build",
+      "Design the handover with its owner, then build the forms, checks or software needed to make it work.",
   },
   {
-    step: "03",
     title: "Improve",
     description:
-      "We refine and expand the system as your team adopts it and your operations grow.",
-    icon: "improve",
+      "Review exceptions with the team after rollout and refine the steps that still require manual effort.",
   },
 ];

@@ -10,7 +10,7 @@ import {
 function upsertMeta(selector, attributes) {
   let el = document.head.querySelector(selector);
   if (!el) {
-    el = document.createElement(attributes.property ? "meta" : "meta");
+    el = document.createElement("meta");
     document.head.appendChild(el);
   }
   Object.entries(attributes).forEach(([key, value]) => {
@@ -30,7 +30,7 @@ function upsertLink(rel, href) {
 
 /**
  * Client-side document metadata for SPA routes.
- * Defaults also live in index.html for first paint / crawlers that read HTML only.
+ * Initial metadata is written by the prerender step.
  */
 export default function SEO({
   title = DEFAULT_TITLE,
@@ -38,9 +38,11 @@ export default function SEO({
   path = "/",
   robots = "index, follow",
   type = "website",
+  share,
 }) {
   useEffect(() => {
     const canonical = `${SITE_URL}${path === "/" ? "/" : path}`;
+    const image = share ? SITE_URL + share : OG_IMAGE_URL;
     document.title = title;
 
     upsertMeta('meta[name="description"]', {
@@ -66,7 +68,7 @@ export default function SEO({
     });
     upsertMeta('meta[property="og:image"]', {
       property: "og:image",
-      content: OG_IMAGE_URL,
+      content: image,
     });
     upsertMeta('meta[property="og:site_name"]', {
       property: "og:site_name",
@@ -86,10 +88,10 @@ export default function SEO({
     });
     upsertMeta('meta[name="twitter:image"]', {
       name: "twitter:image",
-      content: OG_IMAGE_URL,
+      content: image,
     });
     upsertLink("canonical", canonical);
-  }, [title, description, path, robots, type]);
+  }, [title, description, path, robots, type, share]);
 
   return null;
 }

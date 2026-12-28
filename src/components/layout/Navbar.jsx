@@ -1,153 +1,246 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Link, NavLink } from "react-router-dom";
-import Button from "../ui/Button";
-import { NavbarLogo } from "../ui/Logo";
-import {
-  NAV_LINKS,
-  PRIMARY_CTA_LABEL,
-  WHATSAPP_LINK,
-} from "../../data/content";
+import { useRef, useState, useEffect } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { ChevronDown, Menu, X, ArrowUpRight } from "lucide-react";
+import { products, technology, services } from "../../data/portfolio";
+import { LOGO_NAV } from "../../data/brand";
 
-const SCROLL_THRESHOLD = 32;
+const groups = [
+  ["Products", "/products", products, "All products"],
+  ["Technology", "/technology", technology, "Technology overview"],
+  ["Industries", "/industries"],
+  ["Services", "/solutions", services, "All services"],
+  ["Company", "/company"],
+];
 
-const navClass = ({ isActive }) =>
-  `block rounded-md px-3 py-3 text-xs font-semibold uppercase tracking-wider transition-colors min-h-[44px] flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue md:inline-flex md:min-h-0 md:px-0 md:py-0 ${
-    isActive
-      ? "text-ourion-white md:text-ourion-blue-bright"
-      : "text-ourion-silver hover:text-ourion-white"
-  }`;
-
+function MenuContent({ to, label, items }) {
+  const { pathname, hash } = useLocation();
+  return (
+    <div className="wrap menucontent">
+      <div className="menu-section">
+        <NavLink end to={to}>
+          {label}
+          <ArrowUpRight size={17} />
+        </NavLink>
+        <div>
+          {items.map((item) => (
+            <Link
+              key={item.id}
+              to={item.path}
+              aria-current={
+                pathname + hash === item.path
+                  ? hash
+                    ? "location"
+                    : "page"
+                  : undefined
+              }
+            >
+              <img
+                width="56"
+                height="50"
+                loading="lazy"
+                src={"/art/" + item.image + "-480.webp"}
+                alt=""
+              />
+              <span>
+                <b>{item.name}</b>
+                <small>{item.use || item.audience}</small>
+                {item.use && <small>{item.maturity}</small>}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const menuId = useId();
-  const menuButtonRef = useRef(null);
-  const firstLinkRef = useRef(null);
+  const { pathname } = useLocation();
+  const [mobile, setMobile] = useState(false);
+  const [open, setOpen] = useState("");
+  const header = useRef(null);
+  const toggle = useRef(null);
+  const trigger = useRef(null);
+  const timer = useRef(null);
+  const hovered = useRef(false);
 
+  function close() {
+    clearTimeout(timer.current);
+    setOpen("");
+    setMobile(false);
+  }
+  function hover(e, name) {
+    if (
+      e.pointerType !== "mouse" ||
+      !window.matchMedia("(min-width:961px) and (hover:hover)").matches
+    )
+      return;
+    clearTimeout(timer.current);
+    if (
+      open === name ||
+      header.current.querySelector(".submenu :focus-visible")
+    )
+      return;
+    const button = e.currentTarget.querySelector("button");
+    timer.current = setTimeout(() => {
+      hovered.current = true;
+      trigger.current = button;
+      setOpen(name);
+    }, 150);
+  }
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
+    const outside = (e) => {
+      if (!header.current?.contains(e.target)) close();
     };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        menuButtonRef.current?.focus();
+    const esc = (e) => {
+      if (e.key !== "Escape") return;
+      clearTimeout(timer.current);
+      if (open) {
+        setOpen("");
+        if (header.current.contains(document.activeElement))
+          trigger.current?.focus();
+      } else if (mobile) {
+        close();
+        toggle.current?.focus();
       }
     };
-    window.addEventListener("keydown", onKey);
-    firstLinkRef.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
+    const media = window.matchMedia("(max-width:960px)");
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", esc);
+    window.addEventListener("popstate", close);
+    media.addEventListener("change", close);
+    return () => {
+      clearTimeout(timer.current);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", esc);
+      window.removeEventListener("popstate", close);
+      media.removeEventListener("change", close);
+    };
+  }, [open, mobile]);
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-[background-color,box-shadow] duration-300 ${
-        scrolled
-          ? "border-ourion-border bg-ourion-black/95 shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
-          : "border-ourion-border/80 bg-ourion-black/90"
-      }`}
+      ref={header}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          close();
+      }}
+      onPointerLeave={(e) => {
+        clearTimeout(timer.current);
+        if (
+          !mobile &&
+          e.pointerType === "mouse" &&
+          !header.current.querySelector(":focus-visible")
+        )
+          setOpen("");
+      }}
     >
       <div
-        className={`mx-auto flex max-w-[88rem] items-center justify-between gap-3 px-4 transition-[height] duration-300 sm:gap-4 sm:px-6 lg:px-12 xl:px-16 ${
-          scrolled
-            ? "h-[60px] sm:h-[64px]"
-            : "h-[72px] sm:h-[76px] lg:h-[80px]"
-        }`}
+        className="wrap mast"
+        onClick={(e) => {
+          if (e.target.closest("a")) close();
+        }}
       >
-        <Link
-          to="/"
-          className="inline-flex shrink-0 items-center transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue"
-          onClick={() => setOpen(false)}
-          aria-label="Ourion home"
-        >
-          <NavbarLogo />
+        <Link className="brand" to="/" aria-label="Ourion home">
+          <img src={LOGO_NAV} alt="Ourion" width="620" height="153" />
         </Link>
-
-        <nav className="hidden items-center gap-7 md:flex lg:gap-9" aria-label="Primary">
-          {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === "/"}
-              className={navClass}
-              aria-current={undefined}
-            >
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="hidden shrink-0 md:block">
-          <Button href={WHATSAPP_LINK} size="sm">
-            {PRIMARY_CTA_LABEL}
-          </Button>
-        </div>
-
         <button
           type="button"
-          ref={menuButtonRef}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-ourion-silver focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ourion-blue md:hidden"
-          onClick={() => setOpen(!open)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls={menuId}
+          className="hamburger"
+          ref={toggle}
+          aria-label={mobile ? "Close menu" : "Open menu"}
+          aria-controls="navigation"
+          aria-expanded={mobile}
+          onClick={() => {
+            setMobile(!mobile);
+            setOpen("");
+          }}
         >
-          {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+          {mobile ? <X /> : <Menu />}
         </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id={menuId}
-            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={reduceMotion ? undefined : { opacity: 0, height: 0 }}
-            className="border-t border-ourion-border bg-ourion-surface md:hidden"
-          >
-            <nav className="flex flex-col gap-1 px-4 py-4" aria-label="Mobile">
-              {NAV_LINKS.map((link, i) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.to === "/"}
-                  className={navClass}
-                  onClick={() => setOpen(false)}
-                  {...(i === 0
-                    ? {
-                        ref: firstLinkRef,
-                      }
-                    : {})}
-                >
-                  {link.label}
-                </NavLink>
-              ))}
-              <Button
-                href={WHATSAPP_LINK}
-                size="md"
-                className="mt-3 w-full"
+        <nav
+          aria-label="Main"
+          id="navigation"
+          className={mobile ? "opened" : ""}
+        >
+          {groups.map(([name, to, items, label]) => {
+            const expanded = open === name;
+            return (
+              <div
+                key={name}
+                className="navitem"
+                onPointerEnter={(e) => hover(e, items ? name : "")}
+                onPointerLeave={() => clearTimeout(timer.current)}
+                onBlur={(e) => {
+                  if (
+                    expanded &&
+                    e.relatedTarget &&
+                    !e.currentTarget.contains(e.relatedTarget)
+                  )
+                    setOpen("");
+                }}
               >
-                {PRIMARY_CTA_LABEL}
-              </Button>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <div className="navline">
+                  <NavLink to={to} className={items ? "plain-nav" : undefined}>
+                    {name}
+                  </NavLink>
+                  {items && (
+                    <button
+                      type="button"
+                      aria-label={name + " menu"}
+                      aria-controls={name + "-menu"}
+                      aria-expanded={expanded}
+                      className={
+                        pathname === to || pathname.startsWith(to + "/")
+                          ? "active"
+                          : ""
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === "ArrowDown") {
+                          e.preventDefault();
+                          clearTimeout(timer.current);
+                          hovered.current = false;
+                          trigger.current = e.currentTarget;
+                          setOpen(name);
+                          requestAnimationFrame(() =>
+                            document
+                              .getElementById(name + "-menu")
+                              ?.querySelector("a")
+                              ?.focus(),
+                          );
+                        }
+                      }}
+                      onClick={(e) => {
+                        clearTimeout(timer.current);
+                        trigger.current = e.currentTarget;
+                        setOpen(
+                          expanded && !(hovered.current && e.detail)
+                            ? ""
+                            : name,
+                        );
+                        hovered.current = false;
+                      }}
+                    >
+                      {name}
+                      <ChevronDown size={15} />
+                    </button>
+                  )}
+                </div>
+                {items && (
+                  <div
+                    hidden={!expanded}
+                    id={name + "-menu"}
+                    className="submenu"
+                  >
+                    <MenuContent to={to} items={items} label={label} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+        <Link className="talk" to="/contact">
+          Talk to Ourion <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
     </header>
   );
 }

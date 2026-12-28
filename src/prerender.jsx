@@ -13,9 +13,11 @@ function normalizePath(url = "/") {
 }
 
 function resolveMeta(pathname) {
-  const match = Object.values(pageMeta).find((entry) => entry.path === pathname);
+  const match = Object.values(pageMeta).find(
+    (entry) => entry.path === pathname,
+  );
   if (match) return match;
-  return pageMeta.home;
+  throw new Error("No metadata for " + pathname);
 }
 
 function buildHeadElements(meta) {
@@ -35,7 +37,13 @@ function buildHeadElements(meta) {
       type: "meta",
       props: { property: "og:description", content: meta.description },
     },
-    { type: "meta", props: { property: "og:image", content: OG_IMAGE_URL } },
+    {
+      type: "meta",
+      props: {
+        property: "og:image",
+        content: meta.share ? SITE_URL + meta.share : OG_IMAGE_URL,
+      },
+    },
     { type: "meta", props: { property: "og:image:width", content: "1200" } },
     { type: "meta", props: { property: "og:image:height", content: "630" } },
     { type: "meta", props: { property: "og:locale", content: "en_GB" } },
@@ -48,7 +56,13 @@ function buildHeadElements(meta) {
       type: "meta",
       props: { name: "twitter:description", content: meta.description },
     },
-    { type: "meta", props: { name: "twitter:image", content: OG_IMAGE_URL } },
+    {
+      type: "meta",
+      props: {
+        name: "twitter:image",
+        content: meta.share ? SITE_URL + meta.share : OG_IMAGE_URL,
+      },
+    },
   ]);
 }
 
@@ -63,7 +77,7 @@ export async function prerender(data) {
   const html = renderToString(
     <StaticRouter location={pathname}>
       <AppRoutes />
-    </StaticRouter>
+    </StaticRouter>,
   );
 
   return {

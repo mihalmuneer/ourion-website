@@ -1,11 +1,11 @@
 {
   "name": "Ourion",
   "short_name": "Ourion",
-  "description": "Connected business solutions that simplify operations, reduce manual work and help growing teams make better decisions.",
+  "description": "Industry software and AI for physical operations.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0a0b10",
-  "theme_color": "#0a0b10",
+  "background_color": "#061632",
+  "theme_color": "#061632",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -53,7 +53,10 @@ function setTitle(html, title) {
   if (!title) return html;
   const escaped = enc(title);
   if (/<title\b/i.test(html)) {
-    return html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, `<title>${escaped}</title>`);
+    return html.replace(
+      /<title\b[^>]*>[\s\S]*?<\/title>/i,
+      `<title>${escaped}</title>`,
+    );
   }
   return html.replace(/<\/head>/i, `<title>${escaped}</title>\n</head>`);
 }
@@ -61,7 +64,7 @@ function setTitle(html, title) {
 function appendHead(html, head) {
   if (!head?.elements?.size) return html;
   const markup = Array.from(
-    new Set(Array.from(head.elements).map(serializeElement))
+    new Set(Array.from(head.elements).map(serializeElement)),
   ).join("\n");
   return html.replace(/<\/head>/i, `${markup}\n</head>`);
 }
@@ -109,11 +112,20 @@ async function bundlePrerenderEntry() {
 async function main() {
   const templatePath = path.join(distDir, "index.html");
   if (!fs.existsSync(templatePath)) {
-    console.error("prerender: dist/index.html not found — run vite build first");
+    console.error(
+      "prerender: dist/index.html not found — run vite build first",
+    );
     process.exit(1);
   }
 
   const template = fs.readFileSync(templatePath, "utf8");
+  fs.writeFileSync(
+    path.join(distDir, "spa-fallback.html"),
+    template.replace(
+      "</head>",
+      '<title>Ourion</title><meta name="robots" content="noindex, follow"></head>',
+    ),
+  );
   await bundlePrerenderEntry();
 
   const { prerender } = await import(pathToFileURL(tmpBundle).href);
@@ -123,7 +135,11 @@ async function main() {
   }
 
   for (const route of PRERENDER_ROUTES) {
-    const result = await prerender({ ssr: true, url: route, route: { url: route } });
+    const result = await prerender({
+      ssr: true,
+      url: route,
+      route: { url: route },
+    });
     const head = result?.head ?? { lang: "", title: "", elements: new Set() };
     const body = result?.html ?? "";
 
@@ -138,7 +154,7 @@ async function main() {
     fs.writeFileSync(outputPath, html);
   }
 
-  fs.rmSync(path.dirname(tmpBundle), { recursive: true, force: true });
+  fs.unlinkSync(tmpBundle);
   console.log(`Prerendered ${PRERENDER_ROUTES.length} pages:`);
   for (const route of PRERENDER_ROUTES) console.log(`  ${route}`);
 }

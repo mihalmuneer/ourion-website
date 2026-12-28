@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender-public-routes.mjs && node scripts/clean-prerender-artifacts.mjs",
+    "build": "vite build && node scripts/prerender-public-routes.mjs",
     "lint": "eslint .",
+    "test": "node scripts/check-site.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

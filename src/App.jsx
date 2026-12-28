@@ -2,19 +2,35 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/layout/Layout";
 import HomePage from "./pages/HomePage";
 import SolutionsPage from "./pages/SolutionsPage";
-import ProjectsPage from "./pages/ProjectsPage";
 import ContactPage from "./pages/ContactPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import {
+  ProductsPage,
+  TechnologyPage,
+  IndustriesPage,
+  CompanyPage,
+  DetailPage,
+} from "./pages/Portfolio";
+import { portfolio } from "./data/portfolio";
 
-/** Shared route tree — used by the browser app and build-time prerender. */
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
+        <Route path="products" element={<ProductsPage />} />
+        <Route path="technology" element={<TechnologyPage />} />
+        {portfolio.map((item) => (
+          <Route
+            key={item.id}
+            path={item.path}
+            element={<DetailPage item={item} />}
+          />
+        ))}
+        <Route path="industries" element={<IndustriesPage />} />
+        <Route path="company" element={<CompanyPage />} />
         <Route path="solutions" element={<SolutionsPage />} />
-        <Route path="projects" element={<ProjectsPage />} />
         <Route path="contact" element={<ContactPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="*" element={<NotFoundPage />} />
@@ -22,7 +38,6 @@ export function AppRoutes() {
     </Routes>
   );
 }
-
 export default function App() {
   return (
     <BrowserRouter>

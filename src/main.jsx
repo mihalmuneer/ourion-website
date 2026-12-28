@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "./index.css";
+import "./experiences.css";
 import App from "./App.jsx";
 import { PRERENDER_ROUTES } from "./data/prerenderRoutes.js";
 
@@ -17,8 +18,7 @@ function normalizePathname(pathname) {
 }
 
 const path = normalizePathname(window.location.pathname);
-const canHydrate =
-  rootEl.hasChildNodes() && PRERENDER_ROUTES.includes(path);
+const canHydrate = rootEl.hasChildNodes() && PRERENDER_ROUTES.includes(path);
 
 if (canHydrate) {
   hydrateRoot(rootEl, app);

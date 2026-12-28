@@ -1,8 +1,5 @@
-/** Public routes prerendered into static HTML at build time */
-export const PRERENDER_ROUTES = [
-  "/",
-  "/solutions",
-  "/projects",
-  "/contact",
-  "/privacy",
-];
+import { pageMeta } from "./seo.js";
+
+export const PRERENDER_ROUTES = Object.values(pageMeta)
+  .filter((meta) => !meta.robots?.includes("noindex"))
+  .map((meta) => meta.path);

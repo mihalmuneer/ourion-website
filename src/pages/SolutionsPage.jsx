@@ -1,96 +1,116 @@
-import Button from "../components/ui/Button";
-import CardGrid from "../components/ui/CardGrid";
-import CTASection from "../components/ui/CTASection";
-import PageHero from "../components/ui/PageHero";
-import ProcessCard from "../components/ui/ProcessCard";
-import ServiceCard from "../components/ui/ServiceCard";
-import SEO from "../components/ui/SEO";
-import {
-  PRIMARY_CTA_LABEL,
-  WHATSAPP_LINK,
-} from "../data/content";
+import DashboardMock from "../components/ui/DashboardMock";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { services, byId, enquiry } from "../data/portfolio";
 import { processSteps } from "../data/process";
-import { services } from "../data/services";
-import { pageMeta } from "../data/seo";
+import {
+  Action,
+  Intro,
+  Model,
+  Steps,
+  Invitation,
+} from "../components/ui/Editorial";
 
+function Process() {
+  return (
+    <section className="wrap process" id="process">
+      <h2>How we work</h2>
+      <Steps
+        steps={processSteps.map((step) => [step.title, step.description])}
+      />
+    </section>
+  );
+}
+export function ServiceOverview() {
+  const [selected, setSelected] = useState(0);
+  const current = services[selected ?? 0];
+  return (
+    <section className="wrap blockpad" id="solutions">
+      <div className="eyebrow">Enterprise services</div>
+      <div className="consult">
+        <div>
+          <h2>Build around the way your team works.</h2>
+          <div className="service-list">
+            {services.map((item, i) => (
+              <div className="chapter" key={item.id}>
+                <button
+                  aria-expanded={selected === i}
+                  aria-controls={"service-" + i}
+                  onClick={() => setSelected(selected === i ? null : i)}
+                >
+                  {item.name}
+                  <ChevronDown size={20} />
+                </button>
+                <div id={"service-" + i} hidden={selected !== i}>
+                  <p>{item.description}</p>
+                  <Action variant="textlink" to={item.path}>
+                    Explore {item.name}
+                  </Action>
+                </div>
+              </div>
+            ))}
+          </div>
+          <Action to="/solutions">All services</Action>
+        </div>
+        <div className="consult-art" key={current.id}>
+          <Model image={current.image} />
+        </div>
+      </div>
+    </section>
+  );
+}
 export default function SolutionsPage() {
-  const meta = pageMeta.solutions;
-
+  const transformation = byId.transformation;
   return (
     <>
-      <SEO {...meta} />
-      <PageHero
-        label="Solutions"
-        title="Business solutions built around how you actually work."
-        description="We connect workflows, operations, customer management, finance and reporting so your team can work with less friction and greater visibility."
-        primaryCta={PRIMARY_CTA_LABEL}
-        primaryHref={WHATSAPP_LINK}
-        secondaryCta="Tell us where you get stuck"
-        secondaryTo="/contact"
-        align="left"
-      />
-
-      <section className="py-16 sm:py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ourion-blue-bright">
-            Solution areas
-          </p>
-          <h2 className="mt-3 text-2xl font-bold text-ourion-white sm:text-3xl lg:text-4xl">
-            Practical systems for real operations
-          </h2>
-          <p className="mt-4 max-w-2xl text-base text-ourion-silver sm:text-lg">
-            Each engagement starts from the business problem—not a technology
-            checklist.
-          </p>
-          <CardGrid columns={1} className="mt-12 lg:gap-8">
-            {services.map((service, i) => (
-              <ServiceCard
-                key={service.title}
-                service={service}
-                index={i}
-                detailed
-              />
-            ))}
-          </CardGrid>
-        </div>
-      </section>
-
-      <section
-        id="process"
-        className="scroll-mt-24 border-t border-ourion-border bg-ourion-light py-16 sm:py-20 lg:py-28"
+      <Intro
+        label="Enterprise services"
+        title="Software and strategy for daily operations."
       >
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ourion-blue">
-            Our process
-          </p>
-          <h2 className="mt-3 text-2xl font-bold text-ourion-ink sm:text-3xl lg:text-4xl">
-            Review → Build → Improve
-          </h2>
-          <p className="mt-4 max-w-2xl text-base text-ourion-ink-muted sm:text-lg">
-            A clear path from understanding your workflows to building systems
-            that keep improving as you grow.
-          </p>
-          <CardGrid columns={3} className="mt-12">
-            {processSteps.map((step, i) => (
-              <ProcessCard key={step.title} {...step} index={i} theme="light" />
-            ))}
-          </CardGrid>
-          <div className="mt-10">
-            <Button to="/contact" size="md">
-              {PRIMARY_CTA_LABEL}
-            </Button>
+        From a sales enquiry to the point of dispatch, we work with teams to
+        find where information gets lost and build a better way to pass it on.
+      </Intro>
+      {services.slice(0, 2).map((item, i) => (
+        <section id={item.id} key={item.id} className="canvas story">
+          <div className={"wrap spread " + (i ? "reverse" : "")}>
+            <div>
+              <div className="eyebrow">{item.audience}</div>
+              <h2>{item.name}</h2>
+              <p className="lead">{item.description}</p>
+              <Action to={enquiry(item)}>{item.cta}</Action>
+            </div>
+            <Model image={item.image} priority={!i} />
           </div>
-        </div>
-      </section>
-
-      <CTASection
-        title="Tell us where your business gets stuck."
-        description="Share the friction, tools and outcomes you care about. We will help identify the clearest next step."
-        primaryCta={PRIMARY_CTA_LABEL}
-        primaryTo="/contact"
-        secondaryCta="View selected work"
-        secondaryTo="/projects"
-      />
+        </section>
+      ))}
+      <div className="wrap blockpad">
+        <section className="service-row" id={transformation.id}>
+          <h2>{transformation.name}</h2>
+          <div>
+            <p>{transformation.description}</p>
+            <Action variant="textlink" to={enquiry(transformation)}>
+              {transformation.cta}
+            </Action>
+          </div>
+        </section>
+        <section className="service-row engineering" id="engineering">
+          <div>
+            <div className="eyebrow">Enterprise Software Engineering</div>
+            <h2>From quotation to dispatch.</h2>
+            <p className="lead">{byId.engineering.description}</p>
+            <p>
+              Try this sample handover. Confirm a quote, approve the order and
+              see who takes responsibility at each stage.
+            </p>
+            <Action variant="textlink" to={enquiry(byId.engineering)}>
+              {byId.engineering.cta}
+            </Action>
+          </div>
+          <DashboardMock />
+        </section>
+        <Process />
+      </div>
+      <Invitation item={byId.workflow} />
     </>
   );
 }

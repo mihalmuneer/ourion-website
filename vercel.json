@@ -11,11 +11,16 @@
       "source": "/services",
       "destination": "/solutions",
       "statusCode": 308
+    },
+    {
+      "source": "/projects",
+      "destination": "/products",
+      "statusCode": 308
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!solutions/?$|projects/?$|contact/?$|privacy/?$).+)",
+      "source": "/((?!.*\\.|assets/|art/|share/|(?:products(?:/(?:cargoos|produceos|keyos|maritime))?|technology(?:/(?:vision|ai-business-os))?|industries|company|solutions|projects|contact|privacy|spa-fallback)/?$).+)",
       "destination": "/spa-fallback"
     }
   ]
